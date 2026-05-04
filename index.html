@@ -1,0 +1,576 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>54jingyi · VOL.25 Threads 和 IG，哪個更值得花時間？</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Serif+TC:wght@400;500;700;900&family=Inter:wght@300;400;500;600&display=swap" rel="stylesheet">
+<style>
+* { box-sizing: border-box; margin: 0; padding: 0; }
+
+:root {
+  --cream: #EDEAE3;
+  --dark: #2A2823;
+  --olive: #3D4F2A;
+  --olive-soft: rgba(61,79,42,0.85);
+
+  --on-cream: #2A2823;
+  --on-cream-dim: rgba(42,40,35,0.62);
+  --on-cream-mute: rgba(42,40,35,0.42);
+  --line-cream: rgba(42,40,35,0.14);
+  --line-cream-soft: rgba(42,40,35,0.07);
+
+  --on-dark: #F2EFE6;
+  --on-dark-dim: rgba(242,239,230,0.68);
+  --on-dark-mute: rgba(242,239,230,0.42);
+  --line-dark: rgba(242,239,230,0.18);
+  --line-dark-soft: rgba(242,239,230,0.08);
+}
+
+html, body {
+  background: #d8d4cb;
+  min-height: 100vh;
+  font-family: 'Noto Serif TC', serif;
+}
+
+body {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 28px 20px;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.ig-shell {
+  position: relative;
+  width: 400px;
+  height: 500px;
+  border-radius: 14px;
+  overflow: hidden;
+  box-shadow: 0 28px 60px rgba(0,0,0,0.22), 0 0 0 1px rgba(0,0,0,0.06);
+}
+
+.slide {
+  position: absolute;
+  inset: 0;
+  padding: 18px 22px 50px;
+  display: flex;
+  flex-direction: column;
+  opacity: 0;
+  transition: opacity 0.4s ease;
+  pointer-events: none;
+}
+
+.slide.active { opacity: 1; pointer-events: auto; }
+.slide.cream { background: var(--cream); color: var(--on-cream); }
+.slide.dark { background: var(--dark); color: var(--on-dark); }
+
+.header-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 14px;
+}
+
+.handle {
+  font-family: 'Inter', sans-serif;
+  font-style: italic;
+  font-weight: 400;
+  font-size: 11px;
+  letter-spacing: 0.02em;
+}
+.cream .handle { color: var(--on-cream-dim); }
+.dark .handle { color: var(--on-dark-dim); }
+
+.eyebrow {
+  font-family: 'Inter', sans-serif;
+  font-size: 9px;
+  font-weight: 500;
+  letter-spacing: 0.32em;
+  text-transform: uppercase;
+}
+.cream .eyebrow { color: var(--on-cream-mute); }
+.dark .eyebrow { color: var(--on-dark-mute); }
+
+.h-cover {
+  font-family: 'Noto Serif TC', serif;
+  font-weight: 900;
+  font-size: 25px;
+  line-height: 1.42;
+  letter-spacing: 0.01em;
+  margin-top: 6px;
+}
+.cream .h-cover { color: var(--olive); }
+.dark .h-cover { color: var(--on-dark); }
+
+.h-body {
+  font-family: 'Noto Serif TC', serif;
+  font-weight: 900;
+  font-size: 19px;
+  line-height: 1.45;
+  letter-spacing: 0.01em;
+}
+.cream .h-body { color: var(--olive); }
+.dark .h-body { color: var(--on-dark); }
+
+.divider {
+  width: 26px;
+  height: 2px;
+  margin: 10px 0 12px;
+}
+.cream .divider { background: var(--olive); }
+.dark .divider { background: var(--on-dark-mute); }
+
+.p {
+  font-family: 'Noto Serif TC', serif;
+  font-size: 11.5px;
+  line-height: 1.85;
+  margin-bottom: 7px;
+}
+.cream .p { color: var(--on-cream-dim); }
+.dark .p { color: var(--on-dark-dim); }
+
+.hl { font-weight: 700; }
+.cream .hl { color: var(--on-cream); }
+.dark .hl { color: var(--on-dark); }
+
+.quote {
+  margin-top: auto;
+  border-left: 2px solid;
+  padding: 4px 0 4px 12px;
+}
+.cream .quote { border-color: var(--olive); }
+.dark .quote { border-color: var(--on-dark); }
+
+.qt {
+  font-family: 'Noto Serif TC', serif;
+  font-weight: 700;
+  font-size: 14px;
+  line-height: 1.55;
+  letter-spacing: 0.01em;
+}
+.cream .qt { color: var(--olive); }
+.dark .qt { color: var(--on-dark); }
+
+.cover-sub {
+  font-family: 'Noto Serif TC', serif;
+  font-size: 11.5px;
+  line-height: 1.95;
+  margin-top: 14px;
+}
+.cream .cover-sub { color: var(--on-cream-dim); }
+.dark .cover-sub { color: var(--on-dark-dim); }
+
+.signature {
+  font-family: 'Noto Serif TC', serif;
+  font-size: 10px;
+  letter-spacing: 0.45em;
+  margin-top: auto;
+}
+.cream .signature { color: var(--olive); }
+.dark .signature { color: var(--on-dark-dim); }
+
+.cta { text-align: center; }
+.cta-content {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  flex: 1;
+  width: 100%;
+  margin-top: 4px;
+}
+
+.cta-eyebrow {
+  font-family: 'Noto Serif TC', serif;
+  font-size: 11px;
+  margin-bottom: 12px;
+  letter-spacing: 0.05em;
+}
+.cream .cta-eyebrow { color: var(--on-cream-mute); }
+.dark .cta-eyebrow { color: var(--on-dark-mute); }
+
+.cta-l1 {
+  font-family: 'Noto Serif TC', serif;
+  font-weight: 700;
+  font-size: 17px;
+  margin-bottom: 12px;
+  letter-spacing: 0.06em;
+}
+.cream .cta-l1 { color: var(--on-cream); }
+.dark .cta-l1 { color: var(--on-dark); }
+
+.cta-keyword {
+  font-family: 'Noto Serif TC', serif;
+  font-weight: 900;
+  font-size: 22px;
+  margin-bottom: 14px;
+  letter-spacing: 0.1em;
+  display: inline-block;
+  padding: 4px 18px 6px;
+  border: 2px solid;
+}
+.cream .cta-keyword { color: var(--olive); border-color: var(--olive); }
+.dark .cta-keyword { color: var(--on-dark); border-color: var(--on-dark); }
+
+.cta-l2 {
+  font-family: 'Noto Serif TC', serif;
+  font-weight: 700;
+  font-size: 14px;
+  line-height: 1.65;
+  margin-bottom: 12px;
+}
+.cream .cta-l2 { color: var(--on-cream); }
+.dark .cta-l2 { color: var(--on-dark); }
+
+.cta-divider {
+  width: 26px;
+  height: 1px;
+  margin: 0 auto 10px;
+}
+.cream .cta-divider { background: var(--olive); }
+.dark .cta-divider { background: var(--on-dark-mute); }
+
+.cta-sub {
+  font-family: 'Noto Serif TC', serif;
+  font-size: 11px;
+  line-height: 1.8;
+}
+.cream .cta-sub { color: var(--on-cream-dim); }
+.dark .cta-sub { color: var(--on-dark-dim); }
+
+.hashtags {
+  font-family: 'Inter', sans-serif;
+  font-size: 9px;
+  letter-spacing: 0.04em;
+  margin-top: auto;
+  text-align: center;
+  line-height: 1.7;
+}
+.cream .hashtags { color: var(--on-cream-mute); }
+.dark .hashtags { color: var(--on-dark-mute); }
+
+.bottom-bar {
+  position: absolute;
+  bottom: 14px;
+  left: 0;
+  right: 0;
+  padding: 0 22px;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  font-family: 'Inter', sans-serif;
+  font-size: 9px;
+  font-weight: 500;
+  letter-spacing: 0.35em;
+}
+.cream .bottom-bar { color: var(--on-cream-mute); }
+.dark .bottom-bar { color: var(--on-dark-mute); }
+
+.progress-wrap { display: flex; align-items: center; gap: 8px; }
+.progress { display: flex; gap: 4px; align-items: center; }
+
+.dot {
+  width: 4px;
+  height: 4px;
+  border-radius: 50%;
+  transition: all 0.3s;
+}
+.cream .dot { background: rgba(42,40,35,0.22); }
+.cream .dot.active { width: 16px; border-radius: 2px; background: var(--olive); }
+.dark .dot { background: rgba(242,239,230,0.3); }
+.dark .dot.active { width: 16px; border-radius: 2px; background: var(--on-dark); }
+
+.page-num {
+  font-family: 'Inter', sans-serif;
+  font-size: 9px;
+  letter-spacing: 0.12em;
+  font-weight: 500;
+}
+
+.swipe-arrow {
+  position: absolute;
+  right: 10px;
+  top: 50%;
+  transform: translateY(-50%);
+  font-size: 16px;
+  pointer-events: none;
+  animation: pulseRight 1.6s ease-in-out infinite;
+  font-family: 'Inter', sans-serif;
+}
+.cream .swipe-arrow { color: var(--olive-soft); }
+.dark .swipe-arrow { color: var(--on-dark-mute); }
+
+@keyframes pulseRight {
+  0%, 100% { transform: translate(0, -50%); opacity: 0.55; }
+  50% { transform: translate(5px, -50%); opacity: 1; }
+}
+
+.nav {
+  position: absolute;
+  top: 50%;
+  transform: translateY(-50%);
+  width: 36px;
+  height: 36px;
+  border-radius: 50%;
+  background: rgba(0,0,0,0.4);
+  border: 1px solid rgba(255,255,255,0.1);
+  color: white;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  user-select: none;
+  font-size: 18px;
+  font-family: 'Inter', sans-serif;
+  z-index: 20;
+  transition: background 0.2s;
+}
+.nav:hover { background: rgba(0,0,0,0.7); }
+.nav.prev { left: -52px; }
+.nav.next { right: -52px; }
+
+.foot-line {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  font-family: 'Inter', sans-serif;
+  font-size: 11px;
+  color: rgba(40,40,40,0.55);
+  letter-spacing: 0.04em;
+  margin-top: 4px;
+}
+.foot-line .sep {
+  display: inline-block;
+  width: 4px;
+  height: 4px;
+  border-radius: 50%;
+  background: rgba(40,40,40,0.28);
+}
+.foot-line .counter { font-weight: 600; color: rgba(40,40,40,0.7); }
+.foot-line .hint { color: rgba(40,40,40,0.5); }
+
+@media (max-width: 540px) {
+  .ig-shell {
+    width: 92vw;
+    height: calc(92vw * 1.25);
+    max-width: 400px;
+    max-height: 500px;
+  }
+  .nav.prev { left: 4px; }
+  .nav.next { right: 4px; }
+}
+</style>
+</head>
+<body>
+
+<div class="ig-shell">
+  <button class="nav prev" onclick="go(-1)" aria-label="prev">‹</button>
+  <button class="nav next" onclick="go(1)" aria-label="next">›</button>
+
+  <div class="slide cream active">
+    <div class="header-row">
+      <div class="handle">@54jingyi</div>
+      <div class="eyebrow">平台策略 · VOL.25</div>
+    </div>
+    <h1 class="h-cover">Threads和IG，<br>哪個更值得花時間？</h1>
+    <div class="cover-sub">
+      很多人兩邊都在發，<br>卻兩邊都沒有長大。<br>該是時候做出選擇了。
+    </div>
+    <div class="signature">底氣實驗室</div>
+    <div class="swipe-arrow">›</div>
+    <div class="bottom-bar">
+      <span>SHARE</span>
+      <div class="progress-wrap">
+        <div class="progress">
+          <span class="dot active"></span><span class="dot"></span><span class="dot"></span><span class="dot"></span><span class="dot"></span><span class="dot"></span><span class="dot"></span>
+        </div>
+        <span class="page-num">1/7</span>
+      </div>
+      <span>SAVE</span>
+    </div>
+  </div>
+
+  <div class="slide dark">
+    <div class="header-row">
+      <div class="handle">@54jingyi</div>
+      <div class="eyebrow">真實測試</div>
+    </div>
+    <h2 class="h-body">我在兩邊做的真實測試</h2>
+    <div class="divider"></div>
+    <p class="p">連續60天，我在Threads和IG各自發了<span class="hl">同等數量</span>的內容，題材相似，格式貼合各平台習慣。</p>
+    <p class="p">不是理論，是親身下場的數據。你看到的結論，都是真金白銀的時間換來的。</p>
+    <p class="p">先把測試條件說清楚，才有資格講後面的話。</p>
+    <div class="quote"><div class="qt">數據說話，感覺靠邊站。</div></div>
+    <div class="swipe-arrow">›</div>
+    <div class="bottom-bar">
+      <span>SHARE</span>
+      <div class="progress-wrap">
+        <div class="progress">
+          <span class="dot"></span><span class="dot active"></span><span class="dot"></span><span class="dot"></span><span class="dot"></span><span class="dot"></span><span class="dot"></span>
+        </div>
+        <span class="page-num">2/7</span>
+      </div>
+      <span>SAVE</span>
+    </div>
+  </div>
+
+  <div class="slide cream">
+    <div class="header-row">
+      <div class="handle">@54jingyi</div>
+      <div class="eyebrow">數據對比</div>
+    </div>
+    <h2 class="h-body">觸及數字，差很多</h2>
+    <div class="divider"></div>
+    <p class="p">同一則觀點，Threads的觸及是IG的<span class="hl">3到5倍</span>。原因很簡單：Threads演算法目前對<span class="hl">陌生帳號更友善</span>，新帳號更容易被推出去。</p>
+    <p class="p">IG觸及高度依賴<span class="hl">既有粉絲基礎</span>，冷帳號在IG發文，幾乎是自言自語。</p>
+    <p class="p">想被更多人看到？Threads現在就是你的免費高速公路。</p>
+    <div class="quote"><div class="qt">觸及是起點，不是終點。</div></div>
+    <div class="swipe-arrow">›</div>
+    <div class="bottom-bar">
+      <span>SHARE</span>
+      <div class="progress-wrap">
+        <div class="progress">
+          <span class="dot"></span><span class="dot"></span><span class="dot active"></span><span class="dot"></span><span class="dot"></span><span class="dot"></span><span class="dot"></span>
+        </div>
+        <span class="page-num">3/7</span>
+      </div>
+      <span>SAVE</span>
+    </div>
+  </div>
+
+  <div class="slide dark">
+    <div class="header-row">
+      <div class="handle">@54jingyi</div>
+      <div class="eyebrow">互動拆解</div>
+    </div>
+    <h2 class="h-body">但互動的質感不一樣</h2>
+    <div class="divider"></div>
+    <p class="p">Threads留言多，但多是<span class="hl">快速回應</span>，談完即散。IG的留言數字雖然少，但<span class="hl">願意停下來打字的人</span>，通常是真的想認識你的人。</p>
+    <p class="p">Threads給你曝光，IG給你<span class="hl">關係深度</span>。兩者功能根本不同，不該用同一把尺量。</p>
+    <p class="p">你想要的是流量，還是真粉絲？</p>
+    <div class="quote"><div class="qt">數量帶來曝光，質量帶來信任。</div></div>
+    <div class="swipe-arrow">›</div>
+    <div class="bottom-bar">
+      <span>SHARE</span>
+      <div class="progress-wrap">
+        <div class="progress">
+          <span class="dot"></span><span class="dot"></span><span class="dot"></span><span class="dot active"></span><span class="dot"></span><span class="dot"></span><span class="dot"></span>
+        </div>
+        <span class="page-num">4/7</span>
+      </div>
+      <span>SAVE</span>
+    </div>
+  </div>
+
+  <div class="slide cream">
+    <div class="header-row">
+      <div class="handle">@54jingyi</div>
+      <div class="eyebrow">策略選擇</div>
+    </div>
+    <h2 class="h-body">你的目標，決定你的平台</h2>
+    <div class="divider"></div>
+    <p class="p">想<span class="hl">快速衝知名度</span>、讓更多陌生人知道你存在？優先Threads，觀點型文字天生適合在這裡傳播。</p>
+    <p class="p">想<span class="hl">深化品牌形象</span>、建立專業感、讓粉絲覺得你值得追蹤很久？IG輪播才是主場。</p>
+    <p class="p">目標模糊的人，才會兩邊都做得很平庸。</p>
+    <div class="quote"><div class="qt">先搞清楚你要什麼，再決定在哪裡出現。</div></div>
+    <div class="swipe-arrow">›</div>
+    <div class="bottom-bar">
+      <span>SHARE</span>
+      <div class="progress-wrap">
+        <div class="progress">
+          <span class="dot"></span><span class="dot"></span><span class="dot"></span><span class="dot"></span><span class="dot active"></span><span class="dot"></span><span class="dot"></span>
+        </div>
+        <span class="page-num">5/7</span>
+      </div>
+      <span>SAVE</span>
+    </div>
+  </div>
+
+  <div class="slide dark">
+    <div class="header-row">
+      <div class="handle">@54jingyi</div>
+      <div class="eyebrow">我的配置</div>
+    </div>
+    <h2 class="h-body">我現在的平台配置</h2>
+    <div class="divider"></div>
+    <p class="p"><span class="hl">Threads</span>每天1到2則，丟觀點、測反應、練習用一句話講清楚一件事。當作思考的公開草稿。</p>
+    <p class="p"><span class="hl">IG</span>每週1到2張輪播，把在Threads驗證過的觀點，做成有深度、值得收藏的內容。</p>
+    <p class="p">Threads是灑網，IG是收網。兩個都要，但<span class="hl">功能不能搞混</span>。</p>
+    <div class="quote"><div class="qt">讓每個平台做它最擅長的事。</div></div>
+    <div class="swipe-arrow">›</div>
+    <div class="bottom-bar">
+      <span>SHARE</span>
+      <div class="progress-wrap">
+        <div class="progress">
+          <span class="dot"></span><span class="dot"></span><span class="dot"></span><span class="dot"></span><span class="dot"></span><span class="dot active"></span><span class="dot"></span>
+        </div>
+        <span class="page-num">6/7</span>
+      </div>
+      <span>SAVE</span>
+    </div>
+  </div>
+
+  <div class="slide cream cta">
+    <div class="header-row">
+      <div class="handle">@54jingyi</div>
+      <div class="eyebrow">限時福利</div>
+    </div>
+    <div class="cta-content">
+      <div class="cta-eyebrow">想知道你適合主攻哪個平台？</div>
+      <div class="cta-l1">我整理了一份</div>
+      <div class="cta-keyword">平台選擇指南</div>
+      <div class="cta-l2">幫你釐清現階段策略<br>留言「底氣」我會把指南傳給你</div>
+      <div class="cta-divider"></div>
+      <div class="cta-sub">兩個都做，不如一個做精。</div>
+    </div>
+    <div class="hashtags">#個人品牌 &nbsp; #Threads經營 &nbsp; #IG經營 &nbsp; #底氣實驗室 &nbsp; #平台策略</div>
+    <div class="bottom-bar">
+      <span>SHARE</span>
+      <div class="progress-wrap">
+        <div class="progress">
+          <span class="dot"></span><span class="dot"></span><span class="dot"></span><span class="dot"></span><span class="dot"></span><span class="dot"></span><span class="dot active"></span>
+        </div>
+        <span class="page-num">7/7</span>
+      </div>
+      <span>SAVE</span>
+    </div>
+  </div>
+
+</div>
+
+<div class="foot-line">
+  <span class="counter"><span id="cur">1</span> / 7</span>
+  <span class="sep"></span>
+  <span class="hint">← → 鍵切換 · 點擊兩側箭頭 · 觸控滑動</span>
+</div>
+
+<script>
+const slides = document.querySelectorAll('.slide');
+let i = 0;
+
+function show(n) {
+  i = (n + slides.length) % slides.length;
+  slides.forEach((s, idx) => s.classList.toggle('active', idx === i));
+  document.getElementById('cur').textContent = i + 1;
+}
+function go(d) { show(i + d); }
+
+document.addEventListener('keydown', e => {
+  if (e.key === 'ArrowRight') go(1);
+  if (e.key === 'ArrowLeft') go(-1);
+});
+
+let sx = 0;
+const shell = document.querySelector('.ig-shell');
+shell.addEventListener('touchstart', e => sx = e.touches[0].clientX, { passive: true });
+shell.addEventListener('touchend', e => {
+  const dx = e.changedTouches[0].clientX - sx;
+  if (Math.abs(dx) > 30) go(dx < 0 ? 1 : -1);
+}, { passive: true });
+</script>
+</body>
+</html>
